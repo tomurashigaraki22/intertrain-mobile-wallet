@@ -244,8 +244,8 @@ export default function Home() {
         <Pressable onPress={() => { tap(); router.push('/p2p'); }} style={({ pressed }) => [styles.p2p, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button" accessibilityLabel="Open the P2P market">
           <View style={styles.p2pIcon}><Icon icon={ArrowDataTransferHorizontalIcon} size={20} color={colors.gold} /></View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.rowTitle}>Trade with people</Text>
-            <Text style={styles.rowSub}>Buy or sell for naira at your price. Escrow-protected.</Text>
+            <Text style={styles.rowTitle}>Trade Espees with people</Text>
+            <Text style={styles.rowSub}>Buy or sell Espees for naira at your price. Escrow-protected.</Text>
           </View>
           <Icon icon={ArrowRight01Icon} size={18} color={colors.mute} />
         </Pressable>

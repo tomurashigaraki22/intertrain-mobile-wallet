@@ -3,15 +3,15 @@ import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } 
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import { Add01Icon, ArrowRight01Icon, BankIcon, Clock01Icon, Shield01Icon } from '@hugeicons/core-free-icons';
+import { Add01Icon, ArrowRight01Icon, BankIcon, Clock01Icon, Shield01Icon, Wallet01Icon } from '@hugeicons/core-free-icons';
 import { Icon } from '@/components/Icon';
-import { Kesp } from '@/components/Kesp';
 import { RailSpinner } from '@/components/motion';
-import { Avatar, SafeNote, useNames } from '@/components/P2PParts';
+import { Avatar, Esp, SafeNote, useNames } from '@/components/P2PParts';
 import { colors, font, radius, type } from '@/theme';
 import { select, tap } from '@/lib/haptics';
 import { useSession } from '@/lib/wallet/session';
-import { OPEN, STATUS, adAction, getAds, getConfig, getMe, kesp, naira, resumeDeposits, signIn, type Ad, type Config, type Me } from '@/lib/p2p';
+import { OPEN, STATUS, adAction, esp, getAds, getConfig, getMe, naira, signIn, type Ad, type Config, type Me } from '@/lib/p2p';
+import { short } from '@/lib/wallet/core';
 
 /* Two-way switch with an inchworm indicator, the same motion as the home segments and the tab bar. */
 function Switch<T extends string>({ value, options, onChange, tone }: { value: T; options: [T, string][]; onChange: (v: T) => void; tone?: (v: T) => string }) {
@@ -46,7 +46,7 @@ function OfferRow({ ad, who, verb, onPress }: { ad: Ad; who: string; verb: 'Buy'
   const tint = verb === 'Buy' ? colors.up : colors.down;
   return (
     <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => [styles.offer, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button"
-      accessibilityLabel={`${verb} from ${who} at ${naira(ad.price)} per K-ESP`}>
+      accessibilityLabel={`${verb} from ${who} at ${naira(ad.price)} per Espee`}>
       <View style={styles.offerTop}>
         <Avatar label={who} size={30} />
         <View style={{ flex: 1 }}>
@@ -58,19 +58,19 @@ function OfferRow({ ad, who, verb, onPress }: { ad: Ad; who: string; verb: 'Buy'
       <View style={styles.offerMid}>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
           <Text style={styles.price}>{naira(ad.price)}</Text>
-          <View style={{ paddingBottom: 5, flexDirection: 'row', alignItems: 'flex-start' }}><Text style={styles.per}>/ </Text><Kesp size={12} color={colors.mute} weight="500" /></View>
+          <View style={{ paddingBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={styles.per}>/</Text><Esp size={10} /></View>
         </View>
         <View style={[styles.cta, { backgroundColor: tint }]}><Text style={styles.ctaText}>{verb}</Text></View>
       </View>
       <View style={styles.offerFoot}>
         <View style={{ flex: 1.4 }}><Text style={type.eyebrow}>Limit</Text><Text style={styles.footVal}>{naira(ad.minNgn)} – {naira(ad.maxNgn)}</Text></View>
-        {ad.availableMicro ? <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={type.eyebrow}>Available</Text><Text style={styles.footVal}>{kesp(ad.availableMicro)}</Text></View> : null}
+        {ad.available != null ? <View style={{ flex: 1, alignItems: 'flex-end' }}><Text style={type.eyebrow}>Available</Text><Text style={styles.footVal}>{esp(ad.available)} ESP</Text></View> : null}
       </View>
     </Pressable>
   );
 }
 
-/* P2P: trade K-ESP for naira with other people. Market board on one side, your trades and ads on the other. */
+/* P2P: trade Espees for naira with other people. Market board on one side, your trades and ads on the other. */
 export default function P2P() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -92,7 +92,7 @@ export default function P2P() {
   useEffect(() => {
     getConfig().then((c) => {
       setCfg(c);
-      if (c.enabled && wallet) signIn(wallet).then(() => { loadMe(); resumeDeposits(wallet).then(loadMe); }).catch((e) => setErr(e.message));
+      if (c.enabled && wallet) signIn(wallet).then(loadMe).catch((e) => setErr(e.message));
     });
   }, [wallet]); // eslint-disable-line react-hooks/exhaustive-deps
   // fresh whenever the tab comes back into view, and every 12 s while it is open
@@ -124,7 +124,7 @@ export default function P2P() {
       <View style={styles.center}>
         <View style={styles.emptyIcon}><Icon icon={Shield01Icon} size={26} color={colors.gold} /></View>
         <Text style={type.title2}>P2P opens soon</Text>
-        <Text style={[type.sub, { textAlign: 'center', maxWidth: 280 }]}>Buy and sell K-ESP for naira with other people, every trade protected by escrow.</Text>
+        <Text style={[type.sub, { textAlign: 'center', maxWidth: 280 }]}>Buy and sell Espees for naira with other people, every trade protected by escrow.</Text>
       </View>
     </View>
   );
@@ -153,7 +153,7 @@ export default function P2P() {
 
         {view === 'market' ? (
           <>
-            <Switch value={side} onChange={setSide} options={[['buy', 'Buy K-ESP'], ['sell', 'Sell K-ESP']]} tone={(v) => (v === 'buy' ? colors.up : colors.down)} />
+            <Switch value={side} onChange={setSide} options={[['buy', 'Buy Espees'], ['sell', 'Sell Espees']]} tone={(v) => (v === 'buy' ? colors.up : colors.down)} />
             <View style={styles.boardHead}>
               <Text style={type.eyebrow}>{side === 'buy' ? 'Sellers · cheapest first' : 'Buyers · best price first'}</Text>
               <Text style={type.eyebrow}>{board.length}</Text>
@@ -166,10 +166,18 @@ export default function P2P() {
                   <Pressable onPress={() => router.push('/p2p/post')} style={styles.ghost}><Text style={styles.ghostText}>Post an ad</Text></Pressable>
                 </View>
               ) : board.map((a) => <OfferRow key={a.adId} ad={a} who={who(a.owner)} verb={verb} onPress={() => router.push({ pathname: '/p2p/take', params: { adId: a.adId } })} />)}
-            <SafeNote>Every trade is escrowed. The seller's K-ESP is locked before you pay and released only when they confirm your transfer. Disputes go to WorldStreet support.</SafeNote>
+            <SafeNote>Every trade is escrowed. The seller's Espees are locked before you pay and sent to your Espees wallet only when they confirm your transfer. Disputes go to WorldStreet support.</SafeNote>
           </>
         ) : (
           <>
+            <Pressable onPress={() => router.push('/p2p/wallet')} style={({ pressed }) => [styles.bank, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button">
+              <View style={styles.bankIcon}><Icon icon={Wallet01Icon} size={20} color={colors.gold} /></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.who}>{me?.profile.espeesWallet ? short(me.profile.espeesWallet, 8, 6) : 'Add your Espees wallet'}</Text>
+                <Text style={type.footnote}>{me?.profile.espeesWallet ? 'Your Espees wallet. Bought Espees land here.' : 'Needed to trade. Espees you buy land here.'}</Text>
+              </View>
+              <Icon icon={ArrowRight01Icon} size={18} color={colors.mute} />
+            </Pressable>
             <Pressable onPress={() => router.push('/p2p/bank')} style={({ pressed }) => [styles.bank, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button">
               <View style={styles.bankIcon}><Icon icon={BankIcon} size={20} color={colors.gold} /></View>
               <View style={{ flex: 1 }}>
@@ -186,7 +194,7 @@ export default function P2P() {
                   <Pressable key={t.tradeId} onPress={() => { tap(); router.push({ pathname: '/p2p/trade', params: { id: t.tradeId } }); }} style={[styles.tradeRow, i < all.length - 1 && styles.divider]} accessibilityRole="button">
                     <View style={[styles.roleTag, { backgroundColor: t.role === 'buyer' ? colors.upSoft : colors.downSoft }]}><Text style={[styles.roleText, { color: t.role === 'buyer' ? colors.up : colors.down }]}>{t.role === 'buyer' ? 'B' : 'S'}</Text></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.who}>{t.role === 'buyer' ? 'Bought' : 'Sold'} {kesp(t.amountMicro)} K-ESP</Text>
+                      <Text style={styles.who}>{t.role === 'buyer' ? 'Buy' : 'Sell'} {esp(t.amount)} ESP</Text>
                       <Text style={[type.footnote, OPEN.includes(t.status) && { color: colors.gold }]} numberOfLines={1}>{STATUS[t.status]} · {who(t.role === 'buyer' ? t.seller : t.buyer)}</Text>
                     </View>
                     <Text style={styles.footVal}>{naira(t.ngn)}</Text>
@@ -203,16 +211,17 @@ export default function P2P() {
                     <View style={[styles.roleTag, { backgroundColor: a.side === 'sell' ? colors.downSoft : colors.upSoft }]}><Text style={[styles.roleText, { color: a.side === 'sell' ? colors.down : colors.up }]}>{a.side === 'sell' ? 'S' : 'B'}</Text></View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.who}>{a.side === 'sell' ? 'Selling' : 'Buying'} at {naira(a.price)}</Text>
-                      <Text style={type.footnote} numberOfLines={1}>{a.status === 'funding' ? 'Waiting for escrow deposit' : a.status === 'paused' ? 'Paused' : a.side === 'sell' ? `${kesp(a.availableMicro ?? 0)} left` : `${naira(a.minNgn)}–${naira(a.maxNgn)}`}</Text>
+                      <Text style={type.footnote} numberOfLines={1}>{a.status === 'funding' ? `Lock ${esp(a.total)} ESP to go live` : a.status === 'paused' ? 'Paused' : a.side === 'sell' ? `${esp(a.available)} ESP left` : `${naira(a.minNgn)}–${naira(a.maxNgn)}`}</Text>
                     </View>
+                    {a.status === 'funding' && <Pressable onPress={() => { tap(); router.push({ pathname: '/p2p/fund', params: { id: a.adId, payUrl: a.payUrl ?? '', amount: a.total ?? '0' } }); }} style={styles.mini}><Text style={[styles.miniText, { color: colors.gold }]}>Lock</Text></Pressable>}
                     {a.status !== 'funding' && <Pressable onPress={() => { tap(); adAction(wallet, a.adId, a.status === 'paused' ? 'resume' : 'pause').then(loadMe).catch((e) => setErr(e.message)); }} style={styles.mini}><Text style={styles.miniText}>{a.status === 'paused' ? 'Resume' : 'Pause'}</Text></Pressable>}
-                    <Pressable onPress={() => Alert.alert('Close this ad?', a.side === 'sell' ? 'Unsold K-ESP goes back to your wallet.' : 'Buyers will no longer see it.', [{ text: 'Keep', style: 'cancel' }, { text: 'Close ad', style: 'destructive', onPress: () => adAction(wallet, a.adId, 'close').then(loadMe).catch((e) => setErr(e.message)) }])} style={styles.mini}>
+                    <Pressable onPress={() => Alert.alert('Close this ad?', a.side === 'sell' ? 'Unsold Espees go back to your Espees wallet.' : 'Buyers will no longer see it.', [{ text: 'Keep', style: 'cancel' }, { text: 'Close ad', style: 'destructive', onPress: () => adAction(wallet, a.adId, 'close').then(loadMe).catch((e) => setErr(e.message)) }])} style={styles.mini}>
                       <Text style={[styles.miniText, { color: colors.down }]}>Close</Text>
                     </Pressable>
                   </View>
                 ))}
               </View>
-            ) : <Text style={styles.note}>Post an ad to buy or sell at your own price.</Text>}
+            ) : <Text style={styles.note}>Post an ad to buy or sell Espees at your own price.</Text>}
           </>
         )}
         {!!err && <Text style={styles.err} onPress={() => setErr('')}>{err}</Text>}

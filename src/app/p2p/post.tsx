@@ -4,55 +4,56 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
-import { Kesp } from '@/components/Kesp';
-import { Chip, Label, MoneyField, SafeNote, useFee } from '@/components/P2PParts';
+import { Chip, Esp, Label, MoneyField, SafeNote } from '@/components/P2PParts';
 import { colors, font, radius, type } from '@/theme';
 import { success } from '@/lib/haptics';
-import { fromBase } from '@/lib/wallet/core';
 import { useSession } from '@/lib/wallet/session';
-import { createAd, depositToEscrow, getConfig, getMe, kesp, naira, toMicro, type Config } from '@/lib/p2p';
+import { centsText, createAd, esp, getConfig, getMe, naira, toCents, type Config, type Profile } from '@/lib/p2p';
 
-/* Post an ad at your own price. A sell ad locks the K-ESP in escrow straight away, so buyers can trade instantly. */
+/* Post an ad at your own price. A sell ad then locks the Espees in escrow on the Espees payment page. */
 export default function Post() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { wallet } = useSession();
-  const fee = useFee();
   const [cfg, setCfg] = useState<Config>({ enabled: true, minNgn: 1000, maxNgn: 5_000_000, payWindows: [15, 30, 45, 60] });
   const [side, setSide] = useState<'sell' | 'buy'>('sell');
   const [price, setPrice] = useState(''); const [amount, setAmount] = useState('');
   const [min, setMin] = useState('1000'); const [max, setMax] = useState('');
   const [win, setWin] = useState(30); const [terms, setTerms] = useState('');
-  const [balance, setBalance] = useState<string | null>(null);
-  const [hasBank, setHasBank] = useState<boolean | null>(null);
-  const [phase, setPhase] = useState<'form' | 'posting' | 'escrow'>('form');
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
+  useEffect(() => { getConfig().then((c) => { if (c.enabled) { setCfg(c); setMin(String(c.minNgn ?? 1000)); } }); }, []);
   useEffect(() => {
-    getConfig().then((c) => { if (c.enabled) { setCfg(c); setMin(String(c.minNgn ?? 1000)); } });
-    wallet?.balance().then(setBalance).catch(() => {});
-    if (wallet) getMe(wallet).then((m) => setHasBank(!!m.profile.bank)).catch(() => setHasBank(false));
+    if (!wallet) return;
+    const load = () => getMe(wallet).then((m) => setProfile(m.profile)).catch(() => setProfile({ completed: 0, cancelled: 0 }));
+    load();
+    const t = setInterval(load, 3000);
+    return () => clearInterval(t);
   }, [wallet]);
 
   if (!wallet) return <View style={styles.screen} />;
-  const micro = toMicro(amount) ?? 0n;
-  const bal = toMicro(balance ?? '0') ?? 0n;
+  const cents = toCents(amount) ?? 0;
   const p = Number(price), lo = Number(min), hi = Number(max);
-  const worth = side === 'sell' && p > 0 ? Number(fromBase(micro, 6)) * p : 0;
+  const worth = side === 'sell' && p > 0 ? (cents / 100) * p : 0;
   const problem = !(p > 0) ? 'Set your price.' : !(lo >= (cfg.minNgn ?? 0)) ? `The minimum per trade is at least ${naira(cfg.minNgn ?? 0)}.`
     : !(hi >= lo) ? 'Set a maximum at or above the minimum.' : hi > (cfg.maxNgn ?? Infinity) ? `The maximum per trade is ${naira(cfg.maxNgn ?? 0)}.`
-    : side === 'sell' && micro <= 0n ? 'How much K-ESP are you selling?' : side === 'sell' && micro + fee > bal ? `You have ${Number(balance ?? 0).toLocaleString(undefined, { maximumFractionDigits: 6 })} K-ESP.`
+    : side === 'sell' && cents <= 0 ? 'How many Espees are you selling?' : side === 'sell' && cfg.maxAdEsp && cents > cfg.maxAdEsp * 100 ? `Sell up to ${esp(cfg.maxAdEsp)} ESP per ad.`
     : side === 'sell' && worth < lo ? 'That amount is worth less than your minimum per trade.' : '';
-  const needBank = side === 'sell' && hasBank === false;
+  const needWallet = profile !== null && !profile.espeesWallet;
+  const needBank = side === 'sell' && profile !== null && !profile.bank;
 
   const go = async () => {
+    if (needWallet) { router.push('/p2p/wallet'); return; }
     if (needBank) { router.push('/p2p/bank'); return; }
-    setPhase('posting'); setErr('');
+    setBusy(true); setErr('');
     try {
-      const r = await createAd(wallet, { side, price: String(p), minNgn: String(lo), maxNgn: String(hi), amountKesp: side === 'sell' ? fromBase(micro, 6) : undefined, payWindowMinutes: win, terms: terms.trim() || undefined });
-      if (r.deposit) { setPhase('escrow'); await depositToEscrow(wallet, 'ad', r.adId, r.deposit, fee); }
-      success(); router.back();
-    } catch (e) { setErr(e instanceof Error ? e.message : 'That did not go through.'); setPhase('form'); }
+      const r = await createAd(wallet, { side, price: String(p), minNgn: String(lo), maxNgn: String(hi), amountEsp: side === 'sell' ? centsText(cents) : undefined, payWindowMinutes: win, terms: terms.trim() || undefined });
+      success();
+      if (r.deposit) router.replace({ pathname: '/p2p/fund', params: { id: r.adId, payUrl: r.deposit.payUrl, amount: r.deposit.amount } });
+      else router.back();
+    } catch (e) { setErr(e instanceof Error ? e.message : 'That did not go through.'); setBusy(false); }
   };
 
   return (
@@ -63,12 +64,12 @@ export default function Post() {
           <Chip label="I want to sell" on={side === 'sell'} tone="down" onPress={() => setSide('sell')} />
           <Chip label="I want to buy" on={side === 'buy'} tone="up" onPress={() => setSide('buy')} />
         </View>
-        <View><Label>Price per K-ESP</Label><MoneyField prefix="₦" big value={price} onChangeText={(v) => setPrice(v.replace(/[^0-9.]/g, ''))} placeholder="0.00" accessibilityLabel="Price in naira" /></View>
+        <View><Label>Price per ESP</Label><MoneyField prefix="₦" big value={price} onChangeText={(v) => setPrice(v.replace(/[^0-9.]/g, ''))} placeholder="0.00" accessibilityLabel="Price in naira" /></View>
         {side === 'sell' && (
           <View>
             <Label>Amount to sell</Label>
-            <MoneyField value={amount} onChangeText={(v) => setAmount(v.replace(/[^0-9.]/g, ''))} placeholder="0" suffix={<Kesp size={16} color={colors.mute} weight="600" />} accessibilityLabel="Amount of K-ESP" />
-            <Text style={[type.footnote, { marginTop: 6 }]}>Available {balance === null ? '—' : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 6 })} K-ESP{worth > 0 ? ` · worth ${naira(worth)}` : ''}</Text>
+            <MoneyField value={amount} onChangeText={(v) => setAmount(v.replace(/[^0-9.]/g, ''))} placeholder="0" suffix={<Esp size={13} />} accessibilityLabel="Amount of Espees" />
+            {worth > 0 && <Text style={[type.footnote, { marginTop: 6 }]}>Worth {naira(worth)}</Text>}
           </View>
         )}
         <View style={styles.two}>
@@ -83,13 +84,14 @@ export default function Post() {
           <Label>Terms (optional)</Label>
           <TextInput value={terms} onChangeText={(v) => setTerms(v.slice(0, 500))} placeholder="e.g. Third-party payments are refused." placeholderTextColor={colors.faint} multiline style={styles.terms} />
         </View>
-        {needBank && <Text style={[type.footnote, { color: colors.gold }]}>Add the bank account buyers pay into before you post a sell ad.</Text>}
-        <SafeNote>{side === 'sell' ? `Your ${micro > 0n ? kesp(micro) + ' ' : ''}K-ESP moves into escrow now, so buyers can trade with you instantly. Close the ad any time to get back what hasn't sold.` : 'Sellers lock their K-ESP in escrow before you pay. You only pay once it is locked.'}</SafeNote>
-        {!!price && !!problem && !needBank && <Text style={styles.err}>{problem}</Text>}
+        {needWallet && <Text style={[type.footnote, { color: colors.gold }]}>Add your Espees wallet first. Bought or unsold Espees go there.</Text>}
+        {!needWallet && needBank && <Text style={[type.footnote, { color: colors.gold }]}>Add the bank account buyers pay into before you post a sell ad.</Text>}
+        <SafeNote>{side === 'sell' ? `Next you lock ${cents > 0 ? centsText(cents) + ' ' : 'the '}ESP in escrow on the Espees payment page, so buyers can trade with you instantly. Close the ad any time to get back what hasn't sold.` : 'Sellers lock their Espees in escrow before you pay. You only pay once they are locked, and they land in your Espees wallet.'}</SafeNote>
+        {!!price && !!problem && !needWallet && !needBank && <Text style={styles.err}>{problem}</Text>}
         {!!err && <Text style={styles.err}>{err}</Text>}
       </ScrollView>
       <View style={{ paddingHorizontal: 22, paddingBottom: Math.max(insets.bottom, 16) }}>
-        <Button label={phase === 'escrow' ? 'Moving to escrow…' : needBank ? 'Add bank account' : side === 'sell' ? 'Post and lock in escrow' : 'Post buy ad'} loading={phase !== 'form'} disabled={!needBank && !!problem} onPress={go} />
+        <Button label={needWallet ? 'Add Espees wallet' : needBank ? 'Add bank account' : side === 'sell' ? 'Post and lock Espees' : 'Post buy ad'} loading={busy} disabled={!needWallet && !needBank && !!problem} onPress={go} />
       </View>
     </KeyboardAvoidingView>
   );

@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# OTA code-signing: the private key never goes in git (back it up somewhere safe); the certificate is public and is built into the APK
+keys/
+!certs/certificate.pem

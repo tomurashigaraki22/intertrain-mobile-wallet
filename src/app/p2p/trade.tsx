@@ -6,14 +6,14 @@ import { BankIcon, Clock01Icon, SentIcon, Tick02Icon } from '@hugeicons/core-fre
 import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
-import { Kesp } from '@/components/Kesp';
 import { Ticket } from '@/components/Ticket';
 import { RailSpinner } from '@/components/motion';
-import { Confirm, CopyRow, Notice, Route, useCountdown, useFee, useNames } from '@/components/P2PParts';
+import { Confirm, CopyRow, Esp, FundBox, Notice, Route, useCountdown, useNames } from '@/components/P2PParts';
 import { colors, font, radius, type } from '@/theme';
 import { success, tap, warn } from '@/lib/haptics';
 import { useSession } from '@/lib/wallet/session';
-import { STATUS, depositToEscrow, getConfig, getTrade, kesp, naira, tradeAction, type Trade } from '@/lib/p2p';
+import { STATUS, esp, getTrade, naira, tradeAction, type Trade } from '@/lib/p2p';
+import { short } from '@/lib/wallet/core';
 
 type Step = null | 'paid' | 'release' | 'dispute' | 'cancel';
 
@@ -23,7 +23,6 @@ export default function TradeRoom() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { wallet } = useSession();
-  const fee = useFee();
   const [t, setT] = useState<Trade | null>(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
@@ -59,13 +58,6 @@ export default function TradeRoom() {
     catch (e) { setErr(e instanceof Error ? e.message : 'That did not go through.'); }
     setBusy('');
   };
-  const fund = async () => {
-    if (!t.deposit) return;
-    setBusy('fund'); setErr('');
-    try { const c = await getConfig(); await depositToEscrow(wallet, 'trade', id, { ...t.deposit, to: c.escrowAddress! }, fee); await load(); success(); }
-    catch (e) { setErr(e instanceof Error ? e.message : 'That did not go through.'); }
-    setBusy('');
-  };
   const reset = () => { setStep(null); setAck(false); };
 
   // the action area at the bottom changes with the trade and with the step being confirmed
@@ -76,19 +68,18 @@ export default function TradeRoom() {
     <Button label="Not yet" variant="secondary" onPress={reset} /></>;
   else if (step === 'release') foot = <>
     <Confirm on={ack} onToggle={() => setAck(!ack)}>I checked my bank app and {naira(t.ngn)} is in my account. Releasing can't be undone.</Confirm>
-    <Button label={`Release ${kesp(t.amountMicro)} K-ESP`} disabled={!ack} loading={busy === 'release'} onPress={() => act('release')} />
+    <Button label={`Release ${esp(t.amount)} ESP`} disabled={!ack} loading={busy === 'release'} onPress={() => act('release')} />
     <Button label="Not yet" variant="secondary" onPress={reset} /></>;
   else if (step === 'dispute') foot = <>
     <TextInput value={reason} onChangeText={setReason} placeholder="What went wrong? Support reads the chat and your proof." placeholderTextColor={colors.faint} multiline style={styles.reason} maxLength={500} />
     <Button label="Open a dispute" variant="danger" disabled={reason.trim().length < 5} loading={busy === 'dispute'} onPress={() => act('dispute', reason.trim())} />
     <Button label="Back" variant="secondary" onPress={reset} /></>;
   else if (step === 'cancel') foot = <>
-    <Text style={type.footnote}>Cancel only if you have not paid. Cancelling lowers your completion rate.</Text>
+    <Text style={type.footnote}>{buyer ? 'Cancel only if you have not paid. Cancelling lowers your completion rate.' : 'If you already paid on the Espees page, cancelling sends it back to your Espees wallet.'}</Text>
     <Button label="Cancel the trade" variant="danger" loading={busy === 'cancel'} onPress={() => act('cancel')} />
     <Button label="Keep the trade" variant="secondary" onPress={reset} /></>;
   else if (buyer && t.status === 'awaiting_payment') foot = <><Button label="I've paid" onPress={() => setStep('paid')} /><Button label="Cancel trade" variant="secondary" onPress={() => setStep('cancel')} /></>;
-  else if (buyer && t.status === 'awaiting_escrow') foot = <Button label="Cancel trade" variant="secondary" onPress={() => setStep('cancel')} />;
-  else if (!buyer && t.status === 'awaiting_escrow') foot = <><Button label={`Put ${kesp(t.amountMicro)} K-ESP in escrow`} loading={busy === 'fund'} disabled={!t.deposit} onPress={fund} /><Button label="Cancel trade" variant="secondary" onPress={() => setStep('cancel')} /></>;
+  else if (t.status === 'awaiting_escrow') foot = <Button label="Cancel trade" variant="secondary" onPress={() => setStep('cancel')} />;
   else if (!buyer && t.status === 'paid') foot = <><Button label="I've received it, release" onPress={() => setStep('release')} /><Button label="Payment didn't arrive" variant="secondary" onPress={() => setStep('dispute')} /></>;
   else if (!buyer && t.status === 'awaiting_payment') foot = <Button label="Received early? Release" variant="secondary" onPress={() => setStep('release')} />;
   else if (buyer && t.status === 'paid') foot = <Button label="Seller isn't releasing" variant="secondary" onPress={() => setStep('dispute')} />;
@@ -96,13 +87,13 @@ export default function TradeRoom() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Header title={buyer ? 'Buying K-ESP' : 'Selling K-ESP'} onBack={() => router.back()} icon="close" inset={false} />
+      <Header title={buyer ? 'Buying Espees' : 'Selling Espees'} onBack={() => router.back()} icon="close" inset={false} />
       <ScrollView ref={scroll} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {t.status === 'released' ? (
           <View style={{ paddingTop: 6 }}>
-            <Ticket eyebrow={buyer ? 'Received' : 'Sold'} title={<View style={{ flexDirection: 'row', alignItems: 'flex-start' }}><Text style={styles.ticketAmt}>{kesp(t.amountMicro)} </Text><Kesp size={20} /></View>}
+            <Ticket eyebrow={buyer ? 'Received' : 'Sold'} title={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={styles.ticketAmt}>{esp(t.amount)}</Text><Esp size={16} /></View>}
               stub={[[buyer ? 'Paid' : 'Received', naira(t.ngn)], ['Price', naira(t.price)], ['With', who(other)]]}>
-              <Text style={[type.sub, { marginTop: 6 }]}>{buyer ? 'is on its way to this wallet' : 'released to the buyer'}</Text>
+              <Text style={[type.sub, { marginTop: 6 }]}>{buyer ? `is on its way to your Espees wallet ${short(t.receiveWallet ?? '', 6, 4)}` : 'released to the buyer'}</Text>
             </Ticket>
           </View>
         ) : (
@@ -121,9 +112,11 @@ export default function TradeRoom() {
         {t.status !== 'released' && <View style={styles.sum}>
           <View><Text style={type.eyebrow}>{buyer ? 'You pay' : 'You receive'}</Text><Text style={styles.sumVal}>{naira(t.ngn)}</Text></View>
           <View style={{ alignItems: 'flex-end' }}><Text style={type.eyebrow}>{buyer ? 'You get' : 'You sell'}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 4 }}><Text style={styles.sumVal}>{kesp(t.amountMicro)} </Text><Kesp size={13} weight="600" /></View></View>
-          <Text style={styles.sumFoot}>at {naira(t.price)} per K-ESP · with {who(other)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}><Text style={styles.sumVal}>{esp(t.amount)}</Text><Esp /></View></View>
+          <Text style={styles.sumFoot}>at {naira(t.price)} per ESP · with {who(other)}</Text>
         </View>}
+
+        {!buyer && t.status === 'awaiting_escrow' && <FundBox wallet={wallet} kind="trade" id={id} payUrl={t.deposit?.payUrl} amount={t.amount} onFunded={() => { load(); success(); }} />}
 
         {buyer && t.status === 'awaiting_payment' && t.bank && (
           <View style={styles.bank}>
@@ -132,16 +125,16 @@ export default function TradeRoom() {
             <CopyRow k="Bank" v={t.bank.bankName} />
             <CopyRow k="Account name" v={t.bank.accountName} extra={t.bank.verified ? <View style={styles.ver}><Icon icon={Tick02Icon} size={10} color={colors.onGold} strokeWidth={3} /></View> : null} />
             <CopyRow k="Amount" v={String(Number(t.ngn))} last />
-            <Text style={[type.footnote, { paddingBottom: 12 }]}>Pay from an account in your own name. Don't write K-ESP, crypto or P2P in the transfer note.</Text>
+            <Text style={[type.footnote, { paddingBottom: 12 }]}>Pay from an account in your own name. Don't write Espees, crypto or P2P in the transfer note.</Text>
           </View>
         )}
         {!buyer && t.status === 'paid' && <Notice>{who(t.buyer)} says they've paid {naira(t.ngn)}. Open your bank app and check it's there before you release. Never release on a screenshot.</Notice>}
         {!buyer && t.status === 'awaiting_payment' && <Notice>{who(t.buyer)} is paying {naira(t.ngn)} into your {t.bank?.bankName} account ··{t.bank?.accountNumber.slice(-4)}.</Notice>}
         {buyer && t.status === 'paid' && <Notice>Waiting for {who(t.seller)} to confirm your payment and release. If they don't, open a dispute and support steps in.</Notice>}
-        {t.status === 'awaiting_escrow' && <Notice>{buyer ? `Waiting for ${who(t.seller)} to lock the K-ESP in escrow. Don't pay yet.` : `Lock the K-ESP in escrow so ${who(t.buyer)} can pay you.`}</Notice>}
-        {t.status === 'disputed' && <Notice tone="down">Support is reviewing this trade. Add proof of payment to the chat. The K-ESP stays in escrow until it's settled.</Notice>}
-        {t.status === 'cancelled' && <Notice>This trade was cancelled.{!buyer ? ' Your K-ESP is back in your ad or on its way to your wallet.' : ''}</Notice>}
-        {t.status === 'refunded' && <Notice>Support refunded the K-ESP to the seller.</Notice>}
+        {buyer && t.status === 'awaiting_escrow' && <Notice>Waiting for {who(t.seller)} to lock the Espees in escrow. Don't pay yet.</Notice>}
+        {t.status === 'disputed' && <Notice tone="down">Support is reviewing this trade. Add proof of payment to the chat. The Espees stay in escrow until it's settled.</Notice>}
+        {t.status === 'cancelled' && <Notice>This trade was cancelled.{!buyer ? ' Any Espees you locked are back in your ad or on their way to your Espees wallet.' : ''}</Notice>}
+        {t.status === 'refunded' && <Notice>Support refunded the Espees to the seller.</Notice>}
 
         <View style={styles.chat}>
           <Text style={type.eyebrow}>Chat with {who(other)}</Text>

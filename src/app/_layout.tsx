@@ -7,6 +7,8 @@ import { useFonts } from 'expo-font';
 import { SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
 import { SessionProvider, useSession } from '@/lib/wallet/session';
+import { UpdateBanner } from '@/components/UpdateBanner';
+import { startUpdateReporting } from '@/lib/updater';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -19,6 +21,7 @@ function Gate() {
   useEffect(() => {
     if (status === 'loading') return;
     SplashScreen.hideAsync();
+    startUpdateReporting();
     const top = segments[0];
     if (status === 'none' && top !== '(onboarding)') router.replace('/welcome');
     else if (status === 'locked' && top !== 'unlock') router.replace('/unlock');
@@ -45,8 +48,11 @@ export default function RootLayout() {
         <Stack.Screen name="p2p/trade" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="p2p/post" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="p2p/bank" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="p2p/wallet" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="p2p/fund" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
       </Stack>
+      {ready && <UpdateBanner />}
     </SessionProvider>
   );
 }

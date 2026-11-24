@@ -60,7 +60,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "dev-client": "expo start --dev-client",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "release:apk": "bash scripts/release-apk.sh",
+    "release:ota": "bash scripts/release-ota.sh"
   },
   "private": true
 }

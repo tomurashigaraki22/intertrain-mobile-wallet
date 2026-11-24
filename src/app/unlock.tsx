@@ -23,7 +23,7 @@ export default function Unlock() {
 
   const tryBio = useCallback(async () => {
     if (!bio?.available || !biometrics) return;
-    if (await confirmWithBiometrics('Unlock Intertrain')) { setBusy(true); success(); await open(); }
+    if (await confirmWithBiometrics('Unlock Kash Wallet')) { setBusy(true); success(); await open(); }
   }, [bio, biometrics, open]);
 
   useEffect(() => { biometricKind().then(setBio); }, []);

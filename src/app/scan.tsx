@@ -38,7 +38,7 @@ export default function Scan() {
       {close}
       <View style={styles.badge}><Icon icon={Camera01Icon} size={34} color={colors.gold} /></View>
       <Text style={[type.title2, { textAlign: 'center', marginTop: 20 }]}>Allow camera access</Text>
-      <Text style={[type.callout, { color: colors.mute, textAlign: 'center', marginTop: 10 }]}>Intertrain uses the camera only to read QR codes when you send money.</Text>
+      <Text style={[type.callout, { color: colors.mute, textAlign: 'center', marginTop: 10 }]}>Kash Wallet uses the camera only to read QR codes when you send money.</Text>
       <View style={{ alignSelf: 'stretch', marginTop: 28 }}>
         {permission.canAskAgain ? <Button label="Allow camera" onPress={requestPermission} /> : <Button label="Open Settings" onPress={() => Linking.openSettings()} />}
       </View>

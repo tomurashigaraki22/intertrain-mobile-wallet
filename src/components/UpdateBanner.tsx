@@ -24,7 +24,7 @@ function Banner() {
   const body = (
     <View style={[styles.card, check.mandatory && styles.cardFull]}>
       <Text style={type.eyebrow}>{check.mandatory ? 'Update required' : 'Update available'}</Text>
-      <Text style={styles.title}>Intertrain {v}</Text>
+      <Text style={styles.title}>Kash Wallet {v}</Text>
       {!!notes && <Text style={[type.footnote, { color: colors.ink }]} numberOfLines={4}>{notes}</Text>}
       {check.mandatory && <Text style={type.footnote}>This version is no longer supported. Update to keep using your wallet. Your wallet and funds stay as they are.</Text>}
       {downloading && (

@@ -57,7 +57,7 @@ export default function Passcode() {
         <Text style={[type.callout, { color: colors.mute, textAlign: 'center', marginTop: 10 }]}>Open your wallet and approve sends with a glance. Your passcode always works too.</Text>
       </View>
       <View style={{ paddingHorizontal: 22, gap: 12 }}>
-        <Button label={`Enable ${bio.label}`} onPress={async () => { const ok = await confirmWithBiometrics(`Enable ${bio.label} for Intertrain`); save(ok); }} />
+        <Button label={`Enable ${bio.label}`} onPress={async () => { const ok = await confirmWithBiometrics(`Enable ${bio.label} for Kash Wallet`); save(ok); }} />
         <Button label="Not now" variant="secondary" onPress={() => save(false)} />
       </View>
     </View>

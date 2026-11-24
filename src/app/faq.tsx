@@ -28,7 +28,7 @@ const SECTIONS: Array<{ title: string; items: QA[] }> = [
       { q: 'I forgot my passcode. What now?', a: 'On the unlock screen, tap "Forgot passcode?" to remove the wallet from this phone, then import it again with your secret phrase and choose a new passcode. Wrong guesses only slow you down; the wallet is never wiped on its own.' },
       { q: 'Why did the app lock itself?', a: 'For your safety the wallet locks when it has been in the background for more than a minute. Unlock it with your passcode or Face ID.' },
       { q: 'Can I use Face ID or Touch ID?', a: 'Yes. Turn it on in Settings under Security. You can use it to unlock the app and approve sends. Your passcode always works too.' },
-      { q: 'I lost my phone or got a new one.', a: 'Install Intertrain on the new phone, tap "I already have a wallet" and enter your secret phrase. Both 12- and 24-word phrases work, including phrases from the Intertrain web wallet.' },
+      { q: 'I lost my phone or got a new one.', a: 'Install Kash Wallet on the new phone, tap "I already have a wallet" and enter your secret phrase. Both 12- and 24-word phrases work, including phrases from the Intertrain web wallet.' },
     ],
   },
   {

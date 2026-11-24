@@ -55,7 +55,7 @@ export default function Settings() {
       <Group>
         <Item icon={Delete02Icon} title="Remove wallet" danger onPress={remove} last />
       </Group>
-      <Text style={[type.eyebrow, { textAlign: 'center', color: colors.faint, marginTop: 10 }]}>Intertrain Wallet · by WorldStreet</Text>
+      <Text style={[type.eyebrow, { textAlign: 'center', color: colors.faint, marginTop: 10 }]}>Kash Wallet · by WorldStreet</Text>
     </ScrollView>
   );
 }

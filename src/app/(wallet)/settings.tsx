@@ -73,7 +73,7 @@ function Item({ icon, title, sub, right, onPress, danger, last, mono }: { icon: 
     <Pressable onPress={onPress ? () => { tap(); onPress(); } : undefined} disabled={!onPress && !right} style={({ pressed }) => [styles.item, pressed && onPress && { backgroundColor: colors.surface2 }]} accessibilityRole={onPress ? 'button' : undefined}>
       <View style={[styles.icon, danger && { backgroundColor: colors.downSoft }]}><Icon icon={icon} size={19} color={danger ? colors.down : colors.ink} /></View>
       <View style={[styles.itemBody, !last && styles.divider]}>
-        <View style={{ flex: 1 }}><Text style={[styles.title, danger && { color: colors.down }]}>{title}</Text>{!!sub && <Text style={[styles.sub, mono && { fontFamily: font.mono, fontSize: 12 }]}>{sub}</Text>}</View>
+        <View style={{ flex: 1 }}><Text style={[styles.title, danger && { color: colors.down }]}>{title}</Text>{!!sub && <Text style={[styles.sub, mono && { fontFamily: font.code, fontSize: 12 }]}>{sub}</Text>}</View>
         {right ?? (onPress && !danger ? <Icon icon={ArrowRight01Icon} size={18} color={colors.faint} /> : null)}
       </View>
     </Pressable>
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   title: { color: colors.ink, fontSize: 16, fontFamily: font.medium },
   sub: { color: colors.mute, fontSize: 13, fontFamily: font.regular, marginTop: 3 },
-  value: { color: colors.mute, fontSize: 14, fontFamily: font.mono },
+  value: { color: colors.mute, fontSize: 14, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
 });

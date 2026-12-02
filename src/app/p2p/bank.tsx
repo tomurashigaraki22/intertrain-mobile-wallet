@@ -88,6 +88,6 @@ const styles = StyleSheet.create({
   pickText: { color: colors.ink, fontFamily: font.medium, fontSize: 15 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   chosen: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingHorizontal: 4 },
-  text: { color: colors.ink, fontFamily: font.mono, fontSize: 16, paddingHorizontal: 16, paddingVertical: 15, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  text: { color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 16, paddingHorizontal: 16, paddingVertical: 15, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   err: { ...type.footnote, color: colors.down },
 });

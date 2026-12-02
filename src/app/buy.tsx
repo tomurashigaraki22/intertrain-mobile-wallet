@@ -4,7 +4,7 @@ import { Clock01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { Icon } from '@/components/Icon';
 import { Ticket } from '@/components/Ticket';
 import { FlapNumber, RailSpinner } from '@/components/motion';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/Button';
@@ -46,7 +46,9 @@ export default function Buy() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { wallet } = useSession();
-  const [amt, setAmt] = useState('');
+  // opened from a bill that is short: start at what is missing (never under the minimum)
+  const { amount: wanted } = useLocalSearchParams<{ amount?: string }>();
+  const [amt, setAmt] = useState(wanted && Number(wanted) > 0 ? String(Math.max(MIN, Math.ceil(Number(wanted)))) : '');
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [order, setOrder] = useState<Order | null>(null);
@@ -119,7 +121,7 @@ export default function Buy() {
               <View style={styles.card}>
                 {rows.map(([k, v, big], i) => (
                   <Pressable key={k} onPress={() => doCopy(k, v)} style={[styles.row, i < rows.length - 1 && styles.divider]} accessibilityRole="button" accessibilityLabel={`Copy ${k}`}>
-                    <View style={{ flex: 1 }}><Text style={type.eyebrow}>{k}</Text><Text style={[styles.val, big && { fontSize: 22, letterSpacing: 1.5, fontFamily: font.monoBold }]}>{v}</Text></View>
+                    <View style={{ flex: 1 }}><Text style={type.eyebrow}>{k}</Text><Text style={[styles.val, big && { fontSize: 22, letterSpacing: 1.5, fontFamily: font.monoBold, fontVariant: ['tabular-nums'] }]}>{v}</Text></View>
                     <View style={styles.copyBtn}><Icon icon={copied === k ? Tick02Icon : Copy01Icon} size={18} color={copied === k ? colors.up : colors.gold} /></View>
                   </Pressable>
                 ))}
@@ -173,18 +175,18 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', paddingTop: 50 },
   amountBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 18 },
   naira: { color: colors.gold, fontSize: 40, fontFamily: font.semibold, marginRight: 6 },
-  amountInput: { color: colors.ink, fontSize: 54, fontFamily: font.monoBold, letterSpacing: -2, minWidth: 60, textAlign: 'center' },
+  amountInput: { color: colors.ink, fontSize: 54, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -2, minWidth: 60, textAlign: 'center' },
   presets: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   preset: { flex: 1, paddingVertical: 11, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', borderWidth: 1, borderColor: colors.line },
-  presetText: { color: colors.ink, fontSize: 13, fontFamily: font.mono },
+  presetText: { color: colors.ink, fontSize: 13, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: 16, borderWidth: 1, borderColor: colors.lineSoft },
   copyBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15, gap: 12 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  val: { color: colors.ink, fontSize: 17, fontFamily: font.mono, marginTop: 4 },
-  valSm: { color: colors.ink, fontSize: 14, fontFamily: font.mono },
+  val: { color: colors.ink, fontSize: 17, fontFamily: font.mono, fontVariant: ['tabular-nums'], marginTop: 4 },
+  valSm: { color: colors.ink, fontSize: 14, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
   err: { ...type.footnote, color: colors.down, paddingHorizontal: 4 },
   due: { alignItems: 'center', paddingVertical: 16, gap: 4 },
-  dueAmt: { color: colors.gold, fontSize: 36, lineHeight: 48, fontFamily: font.monoBold, letterSpacing: -1.5 },
+  dueAmt: { color: colors.gold, fontSize: 36, lineHeight: 48, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
 });

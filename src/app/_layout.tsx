@@ -4,8 +4,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
-import { SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
-import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
+import { Manrope_300Light, Manrope_400Regular, Manrope_500Medium } from '@expo-google-fonts/manrope';
 import { SessionProvider, useSession } from '@/lib/wallet/session';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { startUpdateReporting } from '@/lib/updater';
@@ -31,7 +30,7 @@ function Gate() {
 }
 
 export default function RootLayout() {
-  const [fontsReady, fontError] = useFonts({ SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold, JetBrainsMono_500Medium, JetBrainsMono_700Bold });
+  const [fontsReady, fontError] = useFonts({ Manrope_300Light, Manrope_400Regular, Manrope_500Medium });
   // never hold the wallet hostage to a font: if loading fails, carry on with the system face
   const ready = fontsReady || !!fontError;
   return (
@@ -43,6 +42,7 @@ export default function RootLayout() {
         <Stack.Screen name="send" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="secret" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="buy" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="bill" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="faq" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="p2p/take" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="p2p/trade" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

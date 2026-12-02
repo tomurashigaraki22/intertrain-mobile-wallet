@@ -39,6 +39,7 @@
   "submit": {
     "production": {
       "ios": {
+        "ascAppId": "6836114763",
         "appName": "Intertrain Wallet",
         "sku": "intertrain-wallet-ios",
         "language": "en-US"

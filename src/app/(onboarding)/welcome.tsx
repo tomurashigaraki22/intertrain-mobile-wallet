@@ -24,10 +24,10 @@ function Turntable({ size }: { size: number }) {
     return () => cancelAnimation(a);
   }, [reduced, a]);
   const rings = [
-    { r: 0.48, dash: '2 7', w: 1.2, speed: 1, color: 'rgba(242,181,29,0.30)' },
-    { r: 0.40, dash: '28 10', w: 1, speed: -1.6, color: 'rgba(245,241,232,0.10)' },
-    { r: 0.33, dash: '1 4', w: 2, speed: 2.4, color: 'rgba(242,181,29,0.22)' },
-    { r: 0.26, dash: '60 30 4 30', w: 1, speed: -3.2, color: 'rgba(245,241,232,0.14)' },
+    { r: 0.48, dash: '2 7', w: 1.2, speed: 1, color: 'rgba(234,179,8,0.30)' },
+    { r: 0.40, dash: '28 10', w: 1, speed: -1.6, color: 'rgba(255,255,255,0.10)' },
+    { r: 0.33, dash: '1 4', w: 2, speed: 2.4, color: 'rgba(234,179,8,0.22)' },
+    { r: 0.26, dash: '60 30 4 30', w: 1, speed: -3.2, color: 'rgba(255,255,255,0.14)' },
   ];
   return (
     <View style={{ position: 'absolute', width: size, height: size }} pointerEvents="none">
@@ -52,7 +52,7 @@ export default function Welcome() {
 
   return (
     <View style={styles.screen}>
-      <LinearGradient colors={['#1d180a', colors.bg]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={['#211A07', colors.bg]} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
 
       <View style={[styles.top, { paddingTop: insets.top + 12 }]}>
         <Image source={MARK} contentFit="contain" style={styles.brandMark} />

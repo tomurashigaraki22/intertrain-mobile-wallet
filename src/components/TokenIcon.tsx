@@ -14,5 +14,5 @@ export function TokenIcon({ symbol, size = 44 }: { symbol: string; size?: number
 }
 const styles = StyleSheet.create({
   disc: { backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineSoft },
-  kesp: { backgroundColor: '#1C1609', borderColor: colors.goldLine },
+  kesp: { backgroundColor: colors.goldSoft, borderColor: colors.goldLine },
 });

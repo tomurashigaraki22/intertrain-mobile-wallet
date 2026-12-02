@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { colors, font, radius } from '@/theme';
 import { press, tap } from '@/lib/haptics';
 import { RailSpinner } from '@/components/motion';
@@ -7,42 +7,49 @@ import { RailSpinner } from '@/components/motion';
 type Variant = 'primary' | 'secondary' | 'danger';
 type Props = { label: string; onPress: () => void; variant?: Variant; disabled?: boolean; loading?: boolean; hint?: string };
 
-const SKIN: Record<Variant, { face: string; edge: string; ink: string }> = {
-  primary: { face: colors.gold, edge: colors.goldDeep, ink: colors.onGold },
-  secondary: { face: colors.surface2, edge: '#0F0D0A', ink: colors.ink },
-  danger: { face: '#2B1512', edge: '#160A09', ink: colors.down },
+/* WorldStreet button: pill-shaped. The primary is solid gold (one per view); secondary is a ghost with a hairline
+   ring; danger is a red ghost. Pressing darkens the gold and nudges the pill down a pixel, decelerating, no bounce. */
+const SKIN: Record<Variant, { bg: string; pressed: string; ink: string; ring?: string }> = {
+  primary: { bg: colors.gold, pressed: colors.goldDeep, ink: colors.onGold },
+  secondary: { bg: 'transparent', pressed: colors.surface2, ink: colors.ink, ring: colors.fieldBorder },
+  danger: { bg: 'transparent', pressed: colors.downSoft, ink: colors.down, ring: 'rgba(239,68,68,0.4)' },
 };
-const DEPTH = 4;
+const ease = { duration: 140, easing: Easing.bezier(0.22, 1, 0.36, 1) };
 
-/* A physical key: the face sits on a visible edge and travels down onto it when pressed, then springs back up. */
 export function Button({ label, onPress, variant = 'primary', disabled, loading, hint }: Props) {
-  const sink = useSharedValue(0);
-  const face = useAnimatedStyle(() => ({ transform: [{ translateY: sink.value * (DEPTH - 1) }] }));
+  const down = useSharedValue(0);
+  const lift = useAnimatedStyle(() => ({ transform: [{ translateY: down.value }] }));
   const off = disabled || loading;
   const s = SKIN[variant];
+  const dim = disabled && !loading;
   return (
-    <Pressable
-      accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled: !!off, busy: !!loading }}
-      disabled={off}
-      onPressIn={() => { sink.value = withTiming(1, { duration: 70 }); (variant === 'primary' ? press : tap)(); }}
-      onPressOut={() => { sink.value = withSpring(0, { damping: 11, stiffness: 340, mass: 0.6 }); }}
-      onPress={onPress}
-      style={[styles.base, { backgroundColor: s.edge }, off && styles.off]}
-    >
-      <Animated.View style={[styles.face, { backgroundColor: s.face }, variant === 'secondary' && styles.secondaryFace, face]}>
+    <Animated.View style={lift}>
+      <Pressable
+        accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled: !!off, busy: !!loading }}
+        disabled={off}
+        onPressIn={() => { down.set(withTiming(1, ease)); (variant === 'primary' ? press : tap)(); }}
+        onPressOut={() => { down.set(withTiming(0, ease)); }}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.base,
+          { backgroundColor: pressed ? s.pressed : s.bg },
+          s.ring && { borderWidth: 1, borderColor: s.ring },
+          dim && (variant === 'primary' ? styles.offSolid : styles.offGhost),
+        ]}
+      >
         {loading
           ? <RailSpinner size={26} color={s.ink} />
-          : <View style={styles.row}><Text style={[styles.label, { color: s.ink }]}>{label}</Text></View>}
-      </Animated.View>
-    </Pressable>
+          : <View style={styles.row}><Text style={[styles.label, { color: dim ? 'rgba(255,255,255,0.35)' : s.ink }]}>{label}</Text></View>}
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { height: 56 + DEPTH, borderRadius: radius.pill, paddingBottom: DEPTH },
-  face: { height: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  secondaryFace: { borderWidth: 1, borderColor: colors.lineSoft },
+  base: { height: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 17, fontFamily: font.semibold, letterSpacing: -0.1 },
-  off: { opacity: 0.35 },
+  label: { fontSize: 16, fontFamily: font.medium, letterSpacing: -0.2 },
+  // disabled: the gold drains to a quiet surface, as in the system
+  offSolid: { backgroundColor: colors.surface3 },
+  offGhost: { opacity: 0.5 },
 });

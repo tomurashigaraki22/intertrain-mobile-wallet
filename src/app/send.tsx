@@ -149,7 +149,7 @@ export default function Send() {
 
         <Text style={[styles.label, { marginTop: 18 }]}>Amount</Text>
         <View style={styles.field}>
-          <TextInput value={amt} onChangeText={(v) => setAmt(v.replace(',', '.').replace(/[^0-9.]/g, ''))} placeholder="0" placeholderTextColor={colors.faint} keyboardType="decimal-pad" style={[styles.input, { fontSize: 26, fontFamily: font.monoBold, letterSpacing: -1 }]} accessibilityLabel="Amount" />
+          <TextInput value={amt} onChangeText={(v) => setAmt(v.replace(',', '.').replace(/[^0-9.]/g, ''))} placeholder="0" placeholderTextColor={colors.faint} keyboardType="decimal-pad" style={[styles.input, { fontSize: 26, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -1 }]} accessibilityLabel="Amount" />
           <Kesp size={16} color={colors.mute} weight="600" />
           <Pressable onPress={() => { const m = balMicro > fee ? balMicro - fee : 0n; setAmt(fromBase(m, DECIMALS)); }} style={styles.max} accessibilityRole="button"><Text style={styles.maxText}>Max</Text></Pressable>
         </View>
@@ -175,16 +175,16 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 20, paddingTop: 12, gap: 8, flexGrow: 1 },
   label: { ...type.eyebrow, marginLeft: 4, marginBottom: 2 },
   field: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: 16, minHeight: 62, borderWidth: 1, borderColor: colors.lineSoft },
-  input: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, fontFamily: font.mono, paddingVertical: 16 },
+  input: { flex: 1, minWidth: 0, color: colors.ink, fontSize: 16, fontFamily: font.mono, fontVariant: ['tabular-nums'], paddingVertical: 16 },
   scanBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
-  rowVal: { color: colors.ink, fontSize: 14, fontFamily: font.mono },
-  sendingAmt: { color: colors.ink, fontSize: 26, fontFamily: font.monoBold, letterSpacing: -1, marginBottom: 4 },
+  rowVal: { color: colors.ink, fontSize: 14, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
+  sendingAmt: { color: colors.ink, fontSize: 26, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -1, marginBottom: 4 },
   help: { ...type.footnote, marginLeft: 4 },
   err: { ...type.footnote, color: colors.down, marginLeft: 4 },
   max: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.goldSoft },
   maxText: { color: colors.gold, fontFamily: font.bold, fontSize: 14 },
   bigAmt: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 6, marginTop: 20 },
-  bigNum: { color: colors.ink, fontSize: 40, lineHeight: 50, fontFamily: font.monoBold, letterSpacing: -2 },
+  bigNum: { color: colors.ink, fontSize: 40, lineHeight: 50, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -2 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: 16, marginTop: 24, borderWidth: 1, borderColor: colors.lineSoft },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 15 },
 });

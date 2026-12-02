@@ -98,7 +98,7 @@ export default function TradeRoom() {
           </View>
         ) : (
           <>
-            <View style={[styles.status, t.status === 'disputed' && { borderColor: 'rgba(255,90,78,0.35)' }]}>
+            <View style={[styles.status, t.status === 'disputed' && { borderColor: 'rgba(239,68,68,0.35)' }]}>
               <View style={{ flex: 1 }}>
                 <Text style={type.eyebrow}>Status</Text>
                 <Text style={[styles.statusText, t.status === 'disputed' && { color: colors.down }]}>{STATUS[t.status]}</Text>
@@ -168,20 +168,20 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
   statusText: { color: colors.ink, fontFamily: font.semibold, fontSize: 17, marginTop: 4 },
   clock: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.line },
-  clockText: { color: colors.gold, fontFamily: font.monoBold, fontSize: 17, letterSpacing: -0.3 },
+  clockText: { color: colors.gold, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], fontSize: 17, letterSpacing: -0.3 },
   sum: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  sumVal: { color: colors.ink, fontFamily: font.monoBold, fontSize: 21, letterSpacing: -0.8, marginTop: 4 },
+  sumVal: { color: colors.ink, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], fontSize: 21, letterSpacing: -0.8, marginTop: 4 },
   sumFoot: { width: '100%', ...type.footnote, marginTop: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   bank: { paddingHorizontal: 16, paddingTop: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.goldLine },
   bankHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6 },
   ver: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.up, alignItems: 'center', justifyContent: 'center' },
-  ticketAmt: { color: colors.gold, fontSize: 32, lineHeight: 40, fontFamily: font.monoBold, letterSpacing: -1.2 },
+  ticketAmt: { color: colors.gold, fontSize: 32, lineHeight: 40, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -1.2 },
   chat: { gap: 8, paddingTop: 6 },
   bubble: { maxWidth: '84%', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, borderWidth: 1 },
   mine: { alignSelf: 'flex-end', backgroundColor: colors.goldSoft, borderColor: colors.goldLine, borderBottomRightRadius: 5 },
   theirs: { alignSelf: 'flex-start', backgroundColor: colors.surface2, borderColor: colors.line, borderBottomLeftRadius: 5 },
   bubbleText: { color: colors.ink, fontFamily: font.regular, fontSize: 15, lineHeight: 20 },
-  bubbleTime: { color: colors.mute, fontFamily: font.mono, fontSize: 10, alignSelf: 'flex-end', marginTop: 2 },
+  bubbleTime: { color: colors.mute, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 10, alignSelf: 'flex-end', marginTop: 2 },
   say: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 4 },
   sayInput: { flex: 1, minWidth: 0, width: 0, color: colors.ink, fontFamily: font.regular, fontSize: 15, paddingHorizontal: 14, paddingVertical: 12, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   send: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },

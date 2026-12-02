@@ -69,5 +69,5 @@ const styles = StyleSheet.create({
   dash: { width: 6, height: 2, borderRadius: 1, backgroundColor: colors.line },
   stub: { backgroundColor: colors.surface, borderBottomLeftRadius: radius.md, borderBottomRightRadius: radius.md, paddingHorizontal: 20, paddingTop: 6, paddingBottom: 18, gap: 10 },
   stubRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16 },
-  stubVal: { color: colors.ink, fontFamily: font.mono, fontSize: 13, flexShrink: 1 },
+  stubVal: { color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 13, flexShrink: 1 },
 });

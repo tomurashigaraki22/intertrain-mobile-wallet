@@ -123,7 +123,7 @@ export function SafeNote({ children }: { children: ReactNode }) {
 
 export function Notice({ children, tone = 'gold' }: { children: ReactNode; tone?: 'gold' | 'up' | 'down' }) {
   const bg = tone === 'up' ? colors.upSoft : tone === 'down' ? colors.downSoft : colors.goldSoft;
-  const line = tone === 'up' ? 'rgba(76,208,125,0.35)' : tone === 'down' ? 'rgba(255,90,78,0.3)' : colors.goldLine;
+  const line = tone === 'up' ? 'rgba(16,185,129,0.35)' : tone === 'down' ? 'rgba(239,68,68,0.3)' : colors.goldLine;
   return <View style={[styles.notice, { backgroundColor: bg, borderColor: line }]}><Text style={[type.callout, { fontSize: 15 }]}>{children}</Text></View>;
 }
 
@@ -207,32 +207,32 @@ const styles = StyleSheet.create({
   node: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.surface2, borderWidth: 1.5, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   nodeDone: { backgroundColor: colors.gold, borderColor: colors.gold },
   nodeNow: { borderColor: colors.gold, backgroundColor: colors.bg },
-  nodeNum: { color: colors.mute, fontFamily: font.mono, fontSize: 13 },
+  nodeNum: { color: colors.mute, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 13 },
   stopLabel: { color: colors.mute, fontFamily: font.medium, fontSize: 13 },
 
   field: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   prefix: { color: colors.gold, fontFamily: font.semibold, fontSize: 18 },
   // the field border already turns gold on focus; the browser's own focus ring is hidden on the web preview
-  input: { flex: 1, minWidth: 0, width: 0, color: colors.ink, fontFamily: font.mono, fontSize: 18, paddingVertical: 15, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
+  input: { flex: 1, minWidth: 0, width: 0, color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 18, paddingVertical: 15, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
-  chipText: { color: colors.ink, fontFamily: font.mono, fontSize: 13 },
+  chipText: { color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 13 },
 
   copyRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 13, gap: 12 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
-  copyVal: { color: colors.ink, fontFamily: font.mono, fontSize: 16 },
-  copyBig: { fontSize: 21, fontFamily: font.monoBold, letterSpacing: 1.4 },
+  copyVal: { color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 16 },
+  copyBig: { fontSize: 21, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: 1.4 },
   copyBtn: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
 
   safe: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingHorizontal: 4 },
   notice: { padding: 14, borderRadius: radius.md, borderWidth: 1 },
   confirm: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 4 },
   esp: { backgroundColor: colors.gold, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1, alignSelf: 'center' },
-  espText: { color: colors.onGold, fontFamily: font.monoBold, letterSpacing: 0.8 },
+  espText: { color: colors.onGold, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: 0.8 },
   fund: { gap: 12, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.goldLine },
   fundHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   fundAmt: { color: colors.gold, fontFamily: font.semibold },
   fundStep: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  fundNum: { width: 20, height: 20, borderRadius: 10, overflow: 'hidden', textAlign: 'center', lineHeight: 20, backgroundColor: colors.goldSoft, color: colors.gold, fontFamily: font.mono, fontSize: 11 },
+  fundNum: { width: 20, height: 20, borderRadius: 10, overflow: 'hidden', textAlign: 'center', lineHeight: 20, backgroundColor: colors.goldSoft, color: colors.gold, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 11 },
   fundWait: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.gold },
   link: { color: colors.gold, fontFamily: font.medium, fontSize: 13, textDecorationLine: 'underline', textAlign: 'center' },

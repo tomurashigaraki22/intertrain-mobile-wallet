@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   lead: { ...type.callout, color: colors.mute, textAlign: 'center', paddingHorizontal: 8 },
   copy: { flexDirection: 'row', gap: 8, alignSelf: 'center', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 16 },
   copyText: { ...type.headline, color: colors.gold, fontSize: 15 },
-  warn: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.downSoft, borderWidth: 1, borderColor: 'rgba(255,90,78,0.2)' },
-  warnText: { ...type.footnote, color: '#ffb3ad', flex: 1 },
+  warn: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.downSoft, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
+  warnText: { ...type.footnote, color: colors.ink2, flex: 1 },
   foot: { paddingHorizontal: 22, paddingTop: 10 },
 });

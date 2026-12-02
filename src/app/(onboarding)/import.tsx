@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 20, paddingTop: 12, gap: 10 },
   label: { ...type.eyebrow, marginLeft: 4 },
   box: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 14, borderWidth: 1, borderColor: colors.line },
-  input: { minHeight: 140, color: colors.ink, fontSize: 16, lineHeight: 25, fontFamily: font.mono, textAlignVertical: 'top' },
+  input: { minHeight: 140, color: colors.ink, fontSize: 16, lineHeight: 25, fontFamily: font.code, textAlignVertical: 'top' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   count: { ...type.eyebrow },
   paste: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.goldSoft },

@@ -70,7 +70,7 @@ export default function Verify() {
       <View style={styles.progress}>{quiz.map((_, i) => <Leg key={i} done={i <= step} />)}</View>
       {q && (
         <View key={step} style={styles.body}>
-          <Rise><Text style={styles.ask}>Select word <Text style={{ color: colors.gold, fontFamily: font.monoBold }}>#{String(q.i + 1).padStart(2, '0')}</Text></Text></Rise>
+          <Rise><Text style={styles.ask}>Select word <Text style={{ color: colors.gold, fontFamily: font.monoBold, fontVariant: ['tabular-nums'] }}>#{String(q.i + 1).padStart(2, '0')}</Text></Text></Rise>
           <Rise delay={80}><Text style={styles.lead}>From the secret phrase you just wrote down.</Text></Rise>
           <View style={styles.grid}>
             {q.options.map((w) => <Option key={w} word={w} wrong={wrong === w} onPress={() => pick(w)} />)}
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   lead: { ...type.callout, color: colors.mute },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginTop: 28 },
   opt: { height: 56, borderRadius: radius.md, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.lineSoft },
-  optWrong: { borderColor: 'rgba(255,90,78,0.5)', backgroundColor: colors.downSoft },
-  optText: { color: colors.ink, fontSize: 16, fontFamily: font.mono },
+  optWrong: { borderColor: 'rgba(239,68,68,0.5)', backgroundColor: colors.downSoft },
+  optText: { color: colors.ink, fontSize: 16, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
   strike: { position: 'absolute', left: -4, right: -4, top: '50%', height: 2, borderRadius: 1, backgroundColor: colors.down },
   err: { ...type.footnote, color: colors.down, marginTop: 14 },
 });

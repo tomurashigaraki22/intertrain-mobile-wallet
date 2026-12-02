@@ -48,6 +48,6 @@ export default function Secret() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  warn: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.downSoft, borderWidth: 1, borderColor: 'rgba(255,90,78,0.2)' },
-  warnText: { ...type.footnote, color: '#ffb3ad', flex: 1 },
+  warn: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.md, backgroundColor: colors.downSoft, borderWidth: 1, borderColor: 'rgba(239,68,68,0.2)' },
+  warnText: { ...type.footnote, color: colors.ink2, flex: 1 },
 });

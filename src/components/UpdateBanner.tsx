@@ -46,7 +46,7 @@ function Banner() {
 
 const styles = StyleSheet.create({
   float: { position: 'absolute', left: 14, right: 14 },
-  cover: { backgroundColor: 'rgba(9,8,6,0.96)', justifyContent: 'center', paddingHorizontal: 20 },
+  cover: { backgroundColor: 'rgba(12,10,9,0.96)', justifyContent: 'center', paddingHorizontal: 20 },
   card: { gap: 10, padding: 18, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.goldLine, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   cardFull: { shadowOpacity: 0, elevation: 0 },
   title: { color: colors.ink, fontFamily: font.semibold, fontSize: 19 },

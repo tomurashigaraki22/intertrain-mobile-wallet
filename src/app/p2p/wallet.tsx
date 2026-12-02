@@ -58,6 +58,6 @@ export default function EspeesWalletScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   body: { paddingHorizontal: 20, paddingTop: 8, gap: 18, flexGrow: 1 },
-  text: { color: colors.ink, fontFamily: font.mono, fontSize: 16, paddingHorizontal: 16, paddingVertical: 15, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  text: { color: colors.ink, fontFamily: font.code, fontSize: 15, paddingHorizontal: 16, paddingVertical: 15, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
   err: { ...type.footnote, color: colors.down, marginTop: 8 },
 });

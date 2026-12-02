@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'flex-start' },
   card: { width: '100%', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.xl, padding: 22, gap: 16, borderWidth: 1, borderColor: colors.line },
   user: { color: colors.gold, fontSize: 18, fontFamily: font.bold },
-  addr: { color: colors.ink, fontSize: 14, textAlign: 'center', lineHeight: 22, fontFamily: font.mono, letterSpacing: 0.4 },
+  addr: { color: colors.ink, fontSize: 14, textAlign: 'center', lineHeight: 22, fontFamily: font.code, letterSpacing: 0.2 },
   note: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 8 },
   noteText: { ...type.footnote, flex: 1 },
   actions: { flexDirection: 'row', gap: 12, paddingHorizontal: 20 },

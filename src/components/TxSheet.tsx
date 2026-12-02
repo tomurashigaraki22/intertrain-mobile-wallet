@@ -59,7 +59,7 @@ export function TxSheet({ tx, me, onClose }: { tx: Activity | null; me: string; 
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }}>
           <View style={styles.hero}>
-            <View style={[styles.icon, inbound && { backgroundColor: colors.upSoft, borderColor: 'rgba(76,208,125,0.3)' }]}><Icon icon={kindIcon(tx)} size={26} color={tint} /></View>
+            <View style={[styles.icon, inbound && { backgroundColor: colors.upSoft, borderColor: 'rgba(16,185,129,0.3)' }]}><Icon icon={kindIcon(tx)} size={26} color={tint} /></View>
             <View style={styles.amtRow}>
               <Text style={[styles.amt, { color: tint }]}>{inbound ? '+' : '−'}</Text>
               <FlapNumber value={fmt(tx.amount)} height={42} style={[styles.amt, { color: tint }]} accessibilityLabel={`${inbound ? 'plus' : 'minus'} ${fmt(tx.amount)}`} />
@@ -91,22 +91,22 @@ export function TxSheet({ tx, me, onClose }: { tx: Activity | null; me: string; 
 }
 
 const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.62)' },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%', backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderColor: colors.line },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.faint, marginTop: 8 },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '88%', backgroundColor: colors.elevated, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.surface3, marginTop: 10 },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 10 },
-  x: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  x: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.fieldBorder, alignItems: 'center', justifyContent: 'center' },
   hero: { alignItems: 'center', paddingVertical: 14, gap: 8 },
   icon: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', marginBottom: 4, borderWidth: 1, borderColor: colors.lineSoft },
   amtRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  amt: { color: colors.ink, fontSize: 34, fontFamily: font.monoBold, letterSpacing: -1.5 },
+  amt: { color: colors.ink, fontSize: 34, fontFamily: font.monoBold, fontVariant: ['tabular-nums'], letterSpacing: -1.5 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, backgroundColor: colors.upSoft, marginTop: 2 },
-  chipText: { color: colors.up, fontSize: 13, fontFamily: font.semibold },
+  chipText: { color: colors.up, fontSize: 13, fontFamily: font.medium },
   card: { backgroundColor: colors.bg, borderRadius: radius.lg, paddingHorizontal: 16, marginTop: 10 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 15, gap: 16 },
   divider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  val: { color: colors.ink, fontSize: 14, fontFamily: font.mono, textAlign: 'right', flexShrink: 1 },
-  explorer: { flexDirection: 'row', gap: 8, marginHorizontal: 20, marginTop: 10, height: 54, borderRadius: radius.pill, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  val: { color: colors.ink, fontSize: 14, fontFamily: font.mono, fontVariant: ['tabular-nums'], textAlign: 'right', flexShrink: 1 },
+  explorer: { flexDirection: 'row', gap: 8, marginHorizontal: 20, marginTop: 10, height: 54, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.fieldBorder, alignItems: 'center', justifyContent: 'center' },
   explorerText: { color: colors.ink, fontSize: 16, fontFamily: font.semibold },
 });

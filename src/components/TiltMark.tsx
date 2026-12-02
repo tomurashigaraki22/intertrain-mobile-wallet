@@ -20,7 +20,7 @@ const mix = (a: string, b: string, t: number) => {
   const [r, g, bl] = p(a).map((v, i) => Math.round(v + (p(b)[i]! - v) * t));
   return `#${[r, g, bl].map((v) => v!.toString(16).padStart(2, '0')).join('')}`;
 };
-const SHADES = Array.from({ length: LAYERS }, (_, i) => mix('#c9971a', '#5c4108', i / (LAYERS - 1)));
+const SHADES = Array.from({ length: LAYERS }, (_, i) => mix('#CA8A04', '#5A3A04', i / (LAYERS - 1)));
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
 type Shared = { x: SharedValue<number>; y: SharedValue<number>; unfold: SharedValue<number> };

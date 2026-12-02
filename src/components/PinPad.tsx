@@ -106,5 +106,5 @@ const styles = StyleSheet.create({
   grid: { width: 300, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 },
   key: { width: 82, height: 68, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   keyDigit: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  num: { fontSize: 28, fontFamily: font.mono, color: colors.ink },
+  num: { fontSize: 28, fontFamily: font.mono, fontVariant: ['tabular-nums'], color: colors.ink },
 });

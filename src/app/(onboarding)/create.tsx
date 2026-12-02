@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   lead: { ...type.callout, color: colors.mute },
   list: { gap: 10, marginTop: 12 },
   term: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  termOn: { borderColor: colors.goldLine, backgroundColor: '#19150C' },
+  termOn: { borderColor: colors.goldLine, backgroundColor: colors.goldSoft },
   termText: { ...type.callout, flex: 1 },
   check: { width: 26, height: 26, borderRadius: 9, borderWidth: 1.5, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.gold, borderColor: colors.gold },

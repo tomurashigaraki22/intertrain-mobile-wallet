@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,13 +20,20 @@ import { short } from '@/lib/wallet/core';
 import { useSession } from '@/lib/wallet/session';
 import type { Holding } from '@/vendor/sdk/index.js';
 import { fetchActivity, label, when, type Activity } from '@/lib/history';
+import { getBillsConfig } from '@/lib/bills';
+import { BILL_ICONS } from '@/components/BillIcons';
 
 const money = (v: number) => v.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+const naira = (v: number) => `₦${v.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const CUR_KEY = 'home.currency.v1';
 const amount = (v: string | number) => Number(v).toLocaleString(undefined, { maximumFractionDigits: 6 });
 
 /* ---------- boarding-pass balance card ---------- */
 
-function BalanceCard({ usd, address, online, width }: { usd: number | null; address: string; online: boolean; width: number }) {
+/* With a naira rate known, the balance shows in naira by default (what it buys in bills); a tap on ₦ / $ switches. */
+function BalanceCard({ usd, address, online, width, rate, cur, onCur }: { usd: number | null; address: string; online: boolean; width: number; rate: number; cur: 'ngn' | 'usd'; onCur: (c: 'ngn' | 'usd') => void }) {
+  const inNgn = cur === 'ngn' && rate > 0;
+  const shown = usd === null ? '' : inNgn ? naira(usd * rate) : money(usd);
   const tilt = useTilt();
   const [copied, setCopied] = useState(false);
   const card = useAnimatedStyle(() => ({
@@ -38,16 +46,25 @@ function BalanceCard({ usd, address, online, width }: { usd: number | null; addr
     <Animated.View style={[styles.pass, card]}>
       <View style={styles.passTop}>
         <Animated.View pointerEvents="none" style={[styles.foil, { width: width * 0.7, left: width * 0.15 }, foil]}>
-          <LinearGradient colors={['rgba(242,181,29,0)', 'rgba(242,181,29,0.11)', 'rgba(255,246,220,0.09)', 'rgba(242,181,29,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={['rgba(234,179,8,0)', 'rgba(234,179,8,0.11)', 'rgba(254,243,199,0.09)', 'rgba(234,179,8,0)']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
         </Animated.View>
         <View style={styles.passHead}>
           <Text style={type.eyebrow}>Total balance</Text>
+          {rate > 0 && (
+            <View style={styles.cur} accessibilityRole="radiogroup" accessibilityLabel="Show balance in">
+              {(['ngn', 'usd'] as const).map((c) => (
+                <Pressable key={c} onPress={() => { tap(); onCur(c); }} style={[styles.curBtn, (c === 'ngn') === inNgn && styles.curOn]} accessibilityRole="radio" accessibilityState={{ selected: (c === 'ngn') === inNgn }} accessibilityLabel={c === 'ngn' ? 'Naira' : 'Dollars'}>
+                  <Text style={[styles.curText, (c === 'ngn') === inNgn && { color: colors.onGold }]}>{c === 'ngn' ? '₦' : '$'}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <View style={styles.signal}><View style={[styles.lamp, { backgroundColor: online ? colors.up : colors.down }]} /><Text style={[type.eyebrow, { color: online ? colors.up : colors.down }]}>{online ? 'Live' : 'Offline'}</Text></View>
         </View>
         <View style={{ marginTop: 14, minHeight: 54 }}>
           {usd === null
             ? <View style={{ height: 54, justifyContent: 'center' }}><RailSpinner size={30} /></View>
-            : <FlapNumber value={money(usd)} height={54} style={type.balance} accessibilityLabel={`Balance ${money(usd)}`} />}
+            : <FlapNumber value={shown} height={54} style={type.balance} accessibilityLabel={`Balance ${shown}`} />}
         </View>
         <Pressable onPress={async () => { tap(); const r = await copy(address); if (r === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 1400); } }}
           style={({ pressed }) => [styles.addr, pressed && { backgroundColor: colors.surface3 }]} accessibilityRole="button" accessibilityLabel="Copy address">
@@ -63,7 +80,7 @@ function BalanceCard({ usd, address, online, width }: { usd: number | null; addr
       <View style={styles.passStub}>
         <View><Text style={type.eyebrow}>Network</Text><Text style={styles.stubVal}>Intertrain</Text></View>
         <View><Text style={type.eyebrow}>Asset</Text><View style={{ marginTop: 3 }}><Kesp size={14} weight="600" /></View></View>
-        <View style={{ alignItems: 'flex-end' }}><Text style={type.eyebrow}>Rate</Text><Text style={styles.stubVal}>1 = $1.00</Text></View>
+        <View style={{ alignItems: 'flex-end' }}><Text style={type.eyebrow}>Rate</Text><Text style={styles.stubVal}>{inNgn ? `1 = ₦${rate.toLocaleString('en-NG', { maximumFractionDigits: 2 })}` : '1 = $1.00'}</Text></View>
       </View>
     </Animated.View>
   );
@@ -88,7 +105,7 @@ function Station({ i, count, run, icon, label: text, nudge, onPress }: { i: numb
   return (
     <Pressable onPress={() => { tap(); onPress(); }} onPressIn={() => { push.value = withTiming(1, { duration: 110 }); }} onPressOut={() => { push.value = withSpring(0, { damping: 10, stiffness: 260 }); }}
       style={styles.station} accessibilityRole="button" accessibilityLabel={text}>
-      <Animated.View style={[styles.stationNode, lit]}><Animated.View style={glyph}><Icon icon={icon} size={23} /></Animated.View></Animated.View>
+      <Animated.View style={[styles.stationNode, i === 0 && styles.stationPrimary, lit]}><Animated.View style={glyph}><Icon icon={icon} size={22} color={i === 0 ? colors.onGold : colors.ink} /></Animated.View></Animated.View>
       <Text style={styles.stationLabel}>{text}</Text>
     </Pressable>
   );
@@ -160,7 +177,7 @@ function Stop({ i, icon, inbound, pending, last, children, onPress }: { i: numbe
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.stop, pressed && { backgroundColor: colors.surface }]} accessibilityRole={onPress ? 'button' : undefined} accessibilityHint={onPress ? 'Shows transaction details' : undefined}>
       <View style={styles.stopRail}>
         {!last && <Animated.View style={[styles.stopLine, { transformOrigin: 'top' }, line]} />}
-        <Animated.View style={[styles.stopNode, inbound && { backgroundColor: colors.upSoft, borderColor: 'rgba(76,208,125,0.35)' }, pending && { borderStyle: 'dashed', borderColor: colors.goldLine }, marker]}>
+        <Animated.View style={[styles.stopNode, inbound && { backgroundColor: colors.upSoft, borderColor: 'rgba(16,185,129,0.35)' }, pending && { borderStyle: 'dashed', borderColor: colors.goldLine }, marker]}>
           <Icon icon={icon} size={19} color={inbound ? colors.up : colors.ink} />
         </Animated.View>
       </View>
@@ -185,6 +202,16 @@ export default function Home() {
   const [historyErr, setHistoryErr] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [selected, setSelected] = useState<Activity | null>(null);
+  const [rate, setRate] = useState(0);
+  const [cur, setCur] = useState<'ngn' | 'usd'>('ngn');
+  const pickCur = (c: 'ngn' | 'usd') => { setCur(c); AsyncStorage.setItem(CUR_KEY, c).catch(() => {}); };
+  // the naira rate and the remembered currency, refreshed every minute like the balance
+  const loadRate = useCallback(async () => {
+    const [c, saved] = await Promise.all([getBillsConfig(), AsyncStorage.getItem(CUR_KEY).catch(() => null)]);
+    setRate(c.enabled ? Number(c.rateNgnPerKesp) : 0);
+    if (saved === 'ngn' || saved === 'usd') setCur(saved);
+  }, []);
+  useEffect(() => { loadRate(); const t = setInterval(loadRate, 60_000); return () => clearInterval(t); }, [loadRate]);
 
   const loadHistory = useCallback(async (fresh = false) => {
     if (!wallet) return;
@@ -236,10 +263,21 @@ export default function Home() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 110 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.gold} />}>
         <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
-          <BalanceCard usd={usd} address={wallet.address} online={online} width={width - 32} />
+          <BalanceCard usd={usd} address={wallet.address} online={online} width={width - 32} rate={rate} cur={cur} onCur={pickCur} />
         </View>
 
         <ActionRail actions={actions} />
+
+        {rate > 0 && (
+          <Pressable onPress={() => { tap(); router.push('/bills'); }} style={({ pressed }) => [styles.p2p, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button" accessibilityLabel="Pay bills">
+            <View style={styles.p2pIcon}><Icon icon={BILL_ICONS.bills} size={20} color={colors.gold} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowTitle}>Pay bills with your naira</Text>
+              <Text style={styles.rowSub}>Airtime, data, electricity and cable TV in a few taps.</Text>
+            </View>
+            <Icon icon={ArrowRight01Icon} size={18} color={colors.mute} />
+          </Pressable>
+        )}
 
         <Pressable onPress={() => { tap(); router.push('/p2p'); }} style={({ pressed }) => [styles.p2p, pressed && { backgroundColor: colors.surface2 }]} accessibilityRole="button" accessibilityLabel="Open the P2P market">
           <View style={styles.p2pIcon}><Icon icon={ArrowDataTransferHorizontalIcon} size={20} color={colors.gold} /></View>
@@ -311,9 +349,13 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  cur: { flexDirection: 'row', padding: 2, borderRadius: radius.pill, backgroundColor: colors.surface3, marginLeft: 'auto', marginRight: 10 },
+  curBtn: { minWidth: 32, height: 24, paddingHorizontal: 8, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  curOn: { backgroundColor: colors.gold },
+  curText: { color: colors.mute, fontSize: 13, fontFamily: font.medium },
   screen: { flex: 1, backgroundColor: colors.bg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 4 },
-  iconBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
+  iconBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.fieldBorder },
   walletPill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, paddingLeft: 4, paddingRight: 14, height: 42, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.lineSoft },
   monogram: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
   monogramText: { color: colors.onGold, fontFamily: font.bold, fontSize: 15 },
@@ -326,33 +368,35 @@ const styles = StyleSheet.create({
   signal: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   lamp: { width: 6, height: 6, borderRadius: 3 },
   addr: { flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.surface2, marginTop: 12 },
-  addrText: { color: colors.mute, fontSize: 12.5, fontFamily: font.mono },
+  addrText: { color: colors.mute, fontSize: 12.5, fontFamily: font.code },
   perf: { height: 20, justifyContent: 'center' },
   notch: { position: 'absolute', width: 22, height: 22, borderRadius: 11, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line },
   dashes: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20 },
   dash: { width: 5, height: 1.5, borderRadius: 1, backgroundColor: colors.line },
   passStub: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 18 },
-  stubVal: { color: colors.ink, fontFamily: font.mono, fontSize: 13, marginTop: 4 },
+  stubVal: { color: colors.ink, fontFamily: font.mono, fontVariant: ['tabular-nums'], fontSize: 13, marginTop: 4 },
 
   rail: { flexDirection: 'row', marginHorizontal: 20, marginTop: 26, marginBottom: 26 },
-  track: { position: 'absolute', left: 0, right: 0, top: 27, height: 2, backgroundColor: colors.line, borderRadius: 1 },
-  trackClip: { position: 'absolute', left: 0, right: 0, top: 26, height: 4, overflow: 'hidden' },
+  track: { position: 'absolute', left: 0, right: 0, top: 26, height: 1, backgroundColor: colors.line, borderRadius: 1 },
+  trackClip: { position: 'absolute', left: 0, right: 0, top: 25, height: 4, overflow: 'hidden' },
   train: { width: 56, height: 4, borderRadius: 2, backgroundColor: colors.gold },
   station: { flex: 1, alignItems: 'center', gap: 9 },
-  stationNode: { width: 56, height: 56, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
-  stationLabel: { color: colors.ink, fontSize: 13, fontFamily: font.medium },
+  stationNode: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  /** the first action is the primary one: solid gold, as in the system's quick actions */
+  stationPrimary: { backgroundColor: colors.gold },
+  stationLabel: { color: colors.ink2, fontSize: 13, fontFamily: font.regular },
 
-  p2p: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: -8, marginBottom: 18, padding: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.goldLine },
-  p2pIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
+  p2p: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: -8, marginBottom: 18, padding: 16, borderRadius: radius.lg, backgroundColor: colors.goldSoft },
+  p2pIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.goldSoft, alignItems: 'center', justifyContent: 'center' },
   seg: { flexDirection: 'row', height: 46, borderRadius: radius.pill, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  segInd: { position: 'absolute', top: 4, bottom: 4, borderRadius: radius.pill, backgroundColor: colors.surface3, borderWidth: 1, borderColor: colors.line },
+  segInd: { position: 'absolute', top: 4, bottom: 4, borderRadius: radius.pill, backgroundColor: colors.surface3 },
   segItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  segText: { color: colors.mute, fontSize: 15, fontFamily: font.semibold },
+  segText: { color: colors.mute, fontSize: 15, fontFamily: font.regular },
 
   asset: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
   rowTitle: { color: colors.ink, fontSize: 16, fontFamily: font.semibold },
   rowSub: { color: colors.mute, fontSize: 13, fontFamily: font.regular, marginTop: 2 },
-  rowAmt: { color: colors.ink, fontSize: 15, fontFamily: font.mono },
+  rowAmt: { color: colors.ink, fontSize: 15, fontFamily: font.mono, fontVariant: ['tabular-nums'] },
 
   stop: { flexDirection: 'row', paddingHorizontal: 20 },
   stopRail: { width: 42, alignItems: 'center' },

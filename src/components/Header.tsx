@@ -14,7 +14,7 @@ export function Header({ title, onBack, right, icon = 'back', inset = true }: { 
       <View style={styles.side}>
         {onBack && (
           <Pressable hitSlop={12} onPress={() => { tap(); onBack(); }} accessibilityRole="button" accessibilityLabel={icon === 'close' ? 'Close' : 'Back'}
-            style={({ pressed }) => [styles.btn, pressed && { backgroundColor: colors.surface3 }]}>
+            style={({ pressed }) => [styles.btn, pressed && { backgroundColor: colors.surface2 }]}>
             <Icon icon={icon === 'close' ? Cancel01Icon : ArrowLeft01Icon} size={20} />
           </Pressable>
         )}
@@ -28,6 +28,6 @@ export function Header({ title, onBack, right, icon = 'back', inset = true }: { 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 8 },
   side: { width: 56, justifyContent: 'center' },
-  btn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineSoft },
-  title: { flex: 1, textAlign: 'center', fontSize: 17, fontFamily: font.semibold, color: colors.ink, letterSpacing: -0.2 },
+  btn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.fieldBorder },
+  title: { flex: 1, textAlign: 'center', fontSize: 18, fontFamily: font.medium, color: colors.ink, letterSpacing: -0.4 },
 });
